@@ -8,6 +8,9 @@ Patch logic is unchanged; only the hosting surface changed:
   - GET /health -> 200 (Render health check)
   - GET /ar/mill3000-<lid>-<skirt>-<can>.usdz (iOS Quick Look needs
     .usdz in the path) in addition to the original query route
+  - GET /ar/mill1000-<lid>-<can>.usdz and GET /usdz1000?lid=&can=
+    (Mill 1000: two sections only, Lid + Can — same patch logic,
+    different base file and section list)
 
 GET /usdz?lid=<hex|stone-slug>&skirt=...&can=...
   flat colour: bare 6-hex without '#', e.g. 3d8274 (any hex allowed —
@@ -42,6 +45,11 @@ from pxr import Gf, Usd, UsdShade
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, "trash-can-mill3000.usdz")
+BASE1000 = os.path.join(HERE, "trash-can-mill1000.usdz")
+MODELS = {
+    "mill3000": {"base": BASE, "sections": ("Lid", "Skirt", "Can")},
+    "mill1000": {"base": BASE1000, "sections": ("Lid", "Can")},
+}
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8765"))
 
@@ -59,9 +67,10 @@ BLACK_LIN = (0.01521, 0.01850, 0.02732)  # linearised #21252e
 HEX_RE = re.compile(r"^[0-9a-fA-F]{6}$")
 STONE_RE = re.compile(r"^stone-(greystone|sandstone|millstone|greenstone|bluestone)$")
 AR_PATH_RE = re.compile(r"^/ar/mill3000-(.+)\.usdz$")
+AR1000_PATH_RE = re.compile(r"^/ar/mill1000-(.+)\.usdz$")
 
 _lock = threading.Lock()
-_base_names = None  # zip entry order of the base file
+_base_names = {}  # base path -> zip entry order of that base file
 
 
 def srgb_to_linear(c):
@@ -86,18 +95,18 @@ def parse_param(raw):
     return ("flat", BLACK_LIN)
 
 
-def parse_ar_segment(segment):
-    """Parse the <lid>-<skirt>-<can> part of an /ar/...usdz path.
+def parse_ar_segment(segment, count=3):
+    """Parse the <lid>-<skirt>-<can> (or <lid>-<can>) part of an /ar/...usdz path.
 
     Token-by-token, so stone-<slug> values (which contain a hyphen)
-    are consumed as one value. Returns (lid, skirt, can) raw strings;
-    anything unparseable comes back as "" and parse_param() then
-    defaults it to chart black.
+    are consumed as one value. Returns count raw strings; anything
+    unparseable comes back as "" and parse_param() then defaults it
+    to chart black.
     """
     tokens = segment.split("-")
     values = []
     i = 0
-    while i < len(tokens) and len(values) < 3:
+    while i < len(tokens) and len(values) < count:
         tok = tokens[i]
         if tok == "stone" and i + 1 < len(tokens):
             values.append(f"stone-{tokens[i + 1]}")
@@ -108,21 +117,23 @@ def parse_ar_segment(segment):
         else:
             values.append("")
             i += 1
-    while len(values) < 3:
+    while len(values) < count:
         values.append("")
-    return tuple(values[:3])
+    return tuple(values[:count])
 
 
-def generate(picks):
-    """picks: {'Lid': ('flat'|'stone', value), ...} -> USDZ bytes."""
+def generate(picks, base, sections):
+    """picks: {'Lid': ('flat'|'stone', value), ...} -> USDZ bytes.
+
+    Patches only the given sections of the given base file."""
     global _base_names
     t0 = time.time()
     tmpdir = tempfile.mkdtemp()
     try:
-        z = zipfile.ZipFile(BASE)
-        if _base_names is None:
-            _base_names = z.namelist()
-        names = _base_names
+        z = zipfile.ZipFile(base)
+        if base not in _base_names:
+            _base_names[base] = z.namelist()
+        names = _base_names[base]
         usdc = [n for n in names if n.endswith(".usdc")][0]
         z.extractall(tmpdir)
         z.close()
@@ -130,7 +141,7 @@ def generate(picks):
         stage = Usd.Stage.Open(usdc_path)
         mats = {p.GetName(): p for p in stage.Traverse()
                 if p.IsA(UsdShade.Material)}
-        for section in ("Lid", "Skirt", "Can"):
+        for section in sections:
             kind, val = picks[section]
             mat = UsdShade.Material(mats[section])
             sh = UsdShade.Shader(mat.ComputeSurfaceSource()[0])
@@ -165,27 +176,25 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # keep stdout clean; we log ourselves
         pass
 
-    def _serve_usdz(self, raw):
-        picks = {
-            "Lid": parse_param(raw["lid"]),
-            "Skirt": parse_param(raw["skirt"]),
-            "Can": parse_param(raw["can"]),
-        }
+    def _serve_usdz(self, raw, model="mill3000"):
+        cfg = MODELS[model]
+        picks = {s: parse_param(raw.get(s.lower(), ""))
+                 for s in cfg["sections"]}
         t0 = time.time()
         try:
             with _lock:  # pxr stage work is serialised
-                data, gen_ms = generate(picks)
+                data, gen_ms = generate(picks, cfg["base"], cfg["sections"])
         except Exception as e:  # noqa: BLE001
-            print(f"[{time.strftime('%H:%M:%S')}] ERROR {raw} {e!r}",
+            print(f"[{time.strftime('%H:%M:%S')}] ERROR {model} {raw} {e!r}",
                   flush=True)
             self.send_error(500, f"generation failed: {e}")
             return
         total_ms = (time.time() - t0) * 1000.0
-        print(f"[{time.strftime('%H:%M:%S')}] {raw} -> {len(data)} bytes "
+        print(f"[{time.strftime('%H:%M:%S')}] {model} {raw} -> {len(data)} bytes "
               f"gen {gen_ms:.0f}ms total {total_ms:.0f}ms", flush=True)
-        fname = ("trash-can-mill3000-"
-                 f"{raw['lid'] or '21252e'}-{raw['skirt'] or '21252e'}-"
-                 f"{raw['can'] or '21252e'}.usdz")
+        fname = ("trash-can-" + model + "-"
+                 + "-".join(raw.get(s.lower(), "") or "21252e"
+                            for s in cfg["sections"]) + ".usdz")
         self.send_response(200)
         self.send_header("Content-Type", "application/octet-stream")
         self.send_header("Content-Disposition", f'inline; filename="{fname}"')
@@ -197,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         if u.path == "/":
-            body = b"mill3000-usdz ok\n"
+            body = b"swrl-usdz ok\n"
             self.send_response(200)
             self.send_header("Content-Type", "text/plain")
             self.send_header("Content-Length", str(len(body)))
@@ -214,22 +223,33 @@ class Handler(BaseHTTPRequestHandler):
             return
         m = AR_PATH_RE.match(u.path)
         if m:
-            lid, skirt, can = parse_ar_segment(m.group(1))
+            lid, skirt, can = parse_ar_segment(m.group(1), 3)
             self._serve_usdz({"lid": lid, "skirt": skirt, "can": can})
+            return
+        m1000 = AR1000_PATH_RE.match(u.path)
+        if m1000:
+            lid, can = parse_ar_segment(m1000.group(1), 2)
+            self._serve_usdz({"lid": lid, "can": can}, "mill1000")
             return
         if u.path == "/usdz":
             q = parse_qs(u.query)
             raw = {k: q.get(k, [""])[0] for k in ("lid", "skirt", "can")}
             self._serve_usdz(raw)
             return
+        if u.path == "/usdz1000":
+            q = parse_qs(u.query)
+            raw = {k: q.get(k, [""])[0] for k in ("lid", "can")}
+            self._serve_usdz(raw, "mill1000")
+            return
         self.send_error(404, "not found")
 
 
 if __name__ == "__main__":
-    if not os.path.exists(BASE):
-        print(f"base USDZ missing: {BASE}", file=sys.stderr)
-        sys.exit(1)
+    for _name, _cfg in MODELS.items():
+        if not os.path.exists(_cfg["base"]):
+            print(f"base USDZ missing: {_cfg['base']}", file=sys.stderr)
+            sys.exit(1)
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"mill3000-usdz listening on {HOST}:{PORT} base={BASE}",
+    print(f"swrl-usdz listening on {HOST}:{PORT} bases={list(MODELS)}",
           flush=True)
     srv.serve_forever()
