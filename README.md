@@ -36,6 +36,27 @@ allowed), stone = `stone-<slug>` where slug is one of
 `greystone`, `sandstone`, `millstone`, `greenstone`, `bluestone`.
 Missing or invalid values default to chart black `#21252e`.
 
+## Matte finish (Dec 6, 2026 — same treatment as the planters)
+
+- The 12 standard colours are textured matte: roughness 0.90 + the
+  colour's own pre-tinted fine-sand texture + its fine-sand normal map
+  (Sobel strength 2.0, wraparound), diffuse white. The orange fine-sand
+  texture is tinted to the trash-can chart `#e42c0f` (same generator and
+  grain as the planter `#b92f15` texture).
+- Sandstone is matte stone: roughness 0.90 + speckle texture + the
+  speckle-derived normal map. The other 4 stones stay roughness 0.52
+  with the speckle texture and no normal map.
+- Any other (custom) hex is flat matte: roughness 0.90, linearised hex,
+  no texture, no normal map.
+- Chart hexes updated Dec 6, 2026: dark-green `#2e4744`, sandstone
+  `#a48a70` (was `#1c3532` / `#c4b68b`).
+- The base USDZs carry the texture prims (scope
+  `/root/_materials/MatteTextures`: 12 fine-sand diffuse + 12 normal
+  maps + the sandstone normal map) and the texture files (30 PNGs under
+  `textures/`), and are themselves the treated default combo (Black lid
+  / Greystone skirt / Black base for the 3000; Black / Black for the 1000).
+  `generate()` only switches connections and values per request.
+
 Response: `application/octet-stream`, `Content-Disposition: inline`,
 `Access-Control-Allow-Origin: *`.
 
@@ -49,13 +70,16 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
 ## Files
 
 - `usdz_service.py` — the service (stdlib http.server + pxr)
-- `trash-can-mill3000.usdz` — Mill 3000 base file, all-black with stone
-  textures embedded (6,700,993 bytes, MD5 `d66e6579bc2d41e2163ad4b3dd12b086`)
+- `trash-can-mill3000.usdz` — Mill 3000 base file, treated default
+  combo (Black lid / Greystone skirt / Black base) with the matte
+  textures embedded (14,054,552 bytes, MD5 `fed41a9e20e5309f8cbf72180cb2dc9c`)
 - `trash-can-mill1000.usdz` — Mill 1000 base file (2 sections: Lid, Can),
-  all-black with stone textures embedded (2,788,234 bytes)
+  treated default combo (Black / Black) with the matte textures embedded
+  (10,169,262 bytes, MD5 `9e3784a227ef514eb2a8e40adda4542f`)
 - `trash-can-mill1000.glb` — Mill 1000 viewer GLB (staged here so Wix
   Media Manager can fetch it; the live copy is on Wix)
-- `stone-textures/` — 5 stone speckle PNGs (task chart hexes)
+- `stone-textures/` — 5 stone speckle PNGs (sandstone is the Dec 6, 2026
+  `#a48a70` texture)
 - `validate_service_output.py` — pxr validator for generated Mill 3000 output
 - `validate_service_output_1000.py` — pxr validator for generated Mill 1000 output
 - `requirements.txt` — `usd-core==26.11`

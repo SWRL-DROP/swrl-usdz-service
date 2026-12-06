@@ -12,6 +12,19 @@ Patch logic is unchanged; only the hosting surface changed:
     (Mill 1000: two sections only, Lid + Can — same patch logic,
     different base file and section list)
 
+Matte finish (Dec 6, 2026 — same treatment as the planter rollout):
+  - the 12 standard colours -> roughness 0.90 + the colour's own
+    pre-tinted fine-sand texture + its fine-sand normal map
+    (Sobel strength 2.0, wraparound), diffuse white
+  - sandstone -> roughness 0.90 + stone speckle texture + the
+    speckle-derived normal map, diffuse white
+  - the other 4 stones -> roughness 0.52, speckle texture, no normal map
+  - any other (custom) hex -> flat matte: roughness 0.90, linearised
+    hex, no texture, no normal map
+The base USDZs carry the texture prims (scope /root/_materials/
+MatteTextures) and the texture files; generate() only switches
+connections and values per request, never re-exports from Blender.
+
 GET /usdz?lid=<hex|stone-slug>&skirt=...&can=...
   flat colour: bare 6-hex without '#', e.g. 3d8274 (any hex allowed —
   the pickers also take custom colours)
@@ -41,7 +54,7 @@ import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from pxr import Gf, Usd, UsdShade
+from pxr import Gf, Sdf, Usd, UsdShade
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, "trash-can-mill3000.usdz")
@@ -54,14 +67,24 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8765"))
 
 CHART = {
-    "black": "#21252e", "grey": "#929dbd", "dark-green": "#1c3532",
+    "black": "#21252e", "grey": "#929dbd", "dark-green": "#2e4744",
     "lime-green": "#01a14b", "dark-blue": "#0a2c5c", "recycle-blue": "#1487d8",
     "teal": "#25bfbd", "red": "#910a1e", "orange": "#e42c0f",
     "dark-brown": "#563e37", "tan": "#ac6645", "magenta": "#b136a0",
-    "greystone": "#b7b6b1", "sandstone": "#c4b68b", "millstone": "#94938b",
+    "greystone": "#b7b6b1", "sandstone": "#a48a70", "millstone": "#94938b",
     "greenstone": "#3d8274", "bluestone": "#3067a7",
 }
 STONES = {"greystone", "sandstone", "millstone", "greenstone", "bluestone"}
+STANDARD = {"black", "grey", "dark-green", "lime-green", "dark-blue",
+            "recycle-blue", "teal", "red", "orange", "dark-brown",
+            "tan", "magenta"}
+# bare 6-hex (lowercase, no '#') -> standard slug, for the textured
+# matte path. The fine-sand textures are tinted to these chart hexes
+# (orange is the trash-can chart #e42c0f, re-tinted from the planter
+# #b92f15 with the same generator — same grain, trash tint).
+HEX_TO_SLUG = {CHART[s].lstrip("#").lower(): s for s in STANDARD}
+MATTE_SCOPE = "/root/_materials/MatteTextures"
+STONE_SCOPE = "/root/_materials/StoneTextures"
 BLACK_LIN = (0.01521, 0.01850, 0.02732)  # linearised #21252e
 
 HEX_RE = re.compile(r"^[0-9a-fA-F]{6}$")
@@ -83,16 +106,18 @@ def hex_to_linear(hexstr):
 
 
 def parse_param(raw):
-    """-> ('flat', linear-tuple) | ('stone', slug) | ('flat', BLACK_LIN)."""
+    """-> ('flat', 6-hex string, lowercase) | ('stone', slug).
+
+    Missing/invalid -> ('flat', '21252e') (chart black)."""
     if not raw:
-        return ("flat", BLACK_LIN)
+        return ("flat", "21252e")
     raw = raw.strip()
     m = STONE_RE.match(raw)
     if m:
         return ("stone", m.group(1))
     if HEX_RE.match(raw):
-        return ("flat", hex_to_linear(raw))
-    return ("flat", BLACK_LIN)
+        return ("flat", raw.lower())
+    return ("flat", "21252e")
 
 
 def parse_ar_segment(segment, count=3):
@@ -122,6 +147,74 @@ def parse_ar_segment(segment, count=3):
     return tuple(values[:count])
 
 
+def _prim_slug(slug):
+    """USD prim names cannot contain '-'; the texture prim for a slug
+    uses '_' (e.g. finesand_dark_green). File names keep the '-'."""
+    return slug.replace("-", "_")
+
+
+def _set_normal(stage, sh, tex_path):
+    """Connect the shader's normal input to tex_path's rgb output, or
+    remove the normal input entirely when tex_path is None.
+
+    The input is created on demand (the base only authors it where the
+    default combo needs it) and removed when unneeded, so a generated
+    file never carries an empty inputs:normal attribute."""
+    prim = sh.GetPrim()
+    nrm = sh.GetInput("normal")
+    if tex_path is None:
+        if nrm:
+            prim.RemoveProperty("inputs:normal")
+        return
+    if not nrm:
+        nrm = sh.CreateInput("normal", Sdf.ValueTypeNames.Normal3f)
+    tex = UsdShade.Shader(stage.GetPrimAtPath(tex_path))
+    nrm.ConnectToSource(tex.GetOutput("rgb"))
+
+
+def apply_pick(stage, mats, section, kind, val):
+    """Apply one section pick to an open stage (matte treatment, Dec 6, 2026).
+
+    kind/val are parse_param() output: ('flat', 6-hex) or ('stone', slug).
+    - standard hex -> textured matte: diffuse white + fine-sand texture
+      + fine-sand normal map, roughness 0.90
+    - custom hex -> flat matte: linearised hex, no connections, 0.90
+    - sandstone -> matte stone: speckle texture + speckle normal, 0.90
+    - other stone -> speckle texture, no normal map, roughness 0.52
+    Metallic 0.0 / specular 0.5 are set explicitly on every pick."""
+    mat = UsdShade.Material(mats[section])
+    sh = UsdShade.Shader(mat.ComputeSurfaceSource()[0])
+    diff = sh.GetInput("diffuseColor")
+    sh.GetInput("metallic").Set(0.0)
+    sh.GetInput("specular").Set(0.5)
+    if kind == "flat":
+        slug = HEX_TO_SLUG.get(val)
+        if slug:
+            diff.Set(Gf.Vec3f(1.0, 1.0, 1.0))
+            pname = _prim_slug(slug)
+            tex = UsdShade.Shader(
+                stage.GetPrimAtPath(f"{MATTE_SCOPE}/finesand_{pname}"))
+            diff.ConnectToSource(tex.GetOutput("rgb"))
+            _set_normal(stage, sh, f"{MATTE_SCOPE}/finesand_{pname}_normal")
+            sh.GetInput("roughness").Set(0.9)
+        else:
+            diff.GetAttr().ClearConnections()
+            diff.Set(Gf.Vec3f(*hex_to_linear(val)))
+            _set_normal(stage, sh, None)
+            sh.GetInput("roughness").Set(0.9)
+    else:
+        diff.Set(Gf.Vec3f(1.0, 1.0, 1.0))
+        tex = UsdShade.Shader(
+            stage.GetPrimAtPath(f"{STONE_SCOPE}/stone_{val}"))
+        diff.ConnectToSource(tex.GetOutput("rgb"))
+        if val == "sandstone":
+            _set_normal(stage, sh, f"{MATTE_SCOPE}/stone_sandstone_normal")
+            sh.GetInput("roughness").Set(0.9)
+        else:
+            _set_normal(stage, sh, None)
+            sh.GetInput("roughness").Set(0.52)
+
+
 def generate(picks, base, sections):
     """picks: {'Lid': ('flat'|'stone', value), ...} -> USDZ bytes.
 
@@ -143,18 +236,7 @@ def generate(picks, base, sections):
                 if p.IsA(UsdShade.Material)}
         for section in sections:
             kind, val = picks[section]
-            mat = UsdShade.Material(mats[section])
-            sh = UsdShade.Shader(mat.ComputeSurfaceSource()[0])
-            diff = sh.GetInput("diffuseColor")
-            if kind == "flat":
-                diff.GetAttr().ClearConnections()
-                diff.Set(Gf.Vec3f(*val))
-            else:
-                diff.Set(Gf.Vec3f(1.0, 1.0, 1.0))
-                tex = UsdShade.Shader(
-                    stage.GetPrimAtPath(
-                        f"/root/_materials/StoneTextures/stone_{val}"))
-                diff.ConnectToSource(tex.GetOutput("rgb"))
+            apply_pick(stage, mats, section, kind, val)
         stage.GetRootLayer().Save()
         stage = None
         out = os.path.join(tmpdir, "out.usdz")
