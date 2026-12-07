@@ -83,29 +83,43 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   triangulation around the lid opening no longer shows facet lines.
 - `trash-can-mill1000.usdz` — Mill 1000 base file (2 sections: Lid, Can),
   treated default combo (Black / Black) with the matte textures embedded
-  (10,789,208 bytes, MD5 `b240c8d1e72c1a4a74349c7704e34abb`).
+  (11,148,578 bytes, MD5 `558c1e944799db503835bf7b97c8d9a5`).
   Lid-hole smoothing Dec 7, 2026: shade-smooth-by-angle 45 deg + Lid
   decimate 0.50 (rim ~119 segments, was 60) — the eDrawings STL fan
   triangulation around the lid opening no longer shows facet lines.
+  Collar fix Dec 7, 2026 (Dean: can colour went up onto the lid): split
+  back to z=46.00" (collar belongs to the Lid); Can decimate 0.30 -> 0.50
+  (vertical shaft lines gone).
 - `trash-can-mill4000.usdz` — Mill 4000 Bear Resistant base file
-  (2 sections: Lid, Can), treated default combo (Black / Black) with the
-  matte textures embedded (12,207,438 bytes,
-  MD5 `9db692347b962374ae8f3f78793cbadc`). Built Dec 7, 2026 from Dean's
-  Mill_4000.stl (89,366 tris, metres, 34" x 39" x 109.2" tall); split
-  Lid / Can at z=95.00" (collar belongs to the Can); shade-smooth-by-angle
-  45 deg; Lid decimate 0.50 / Can 0.30.
+  (2 sections: Lid, Can; plus a stainless Door mesh, never recoloured),
+  treated default combo (Black / Black) with the matte textures embedded
+  (12,912,865 bytes, MD5 `cc36b218bd5c30234ffc956fffd3f68b`). Built Dec 7,
+  2026 from Dean's Mill_4000.stl (89,366 tris, metres, 34" x 39" x
+  109.2" tall); split Lid / Can at z=85.93" (ribbed collar + ring belong
+  to the Lid — Dean: the bottom of the lid was can-coloured);
+  shade-smooth-by-angle 45 deg; Lid decimate 0.50 / Can 0.50. The
+  bear-proof door assembly (6 shells on the hood front) is a separate
+  "Door" mesh in brushed stainless (metallic 1.0, roughness 0.32),
+  excluded from the Lid pick in both the GLB and the service USDZ.
 - `trash-can-mill3000.glb` — Mill 3000 viewer GLB (lid-hole smoothed,
   matte; staged here so Wix Media Manager can fetch it; the live copy
   is on Wix: `d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`,
   2,630,468 bytes, MD5 `e0863cc0d605249ea542babe87085330`)
 - `trash-can-mill1000.glb` — Mill 1000 viewer GLB (lid-hole smoothed,
   matte; staged here so Wix Media Manager can fetch it; the live copy
-  is on Wix: `d478b2_49fed1e8245448b2b39a50a9ae0e166e.glb`,
-  1,032,960 bytes, MD5 `4c971c18c5d98c43277167877477a00a`)
+  is on Wix: `d478b2_2fd874775de14558a3c4ab967a1f7572.glb`,
+  1,183,976 bytes, MD5 `20d003466cf22281c4bb746f22d0426f`)
 - `trash-can-mill4000.glb` — Mill 4000 Bear Resistant viewer GLB
-  (matte; staged here so Wix Media Manager can fetch it; the live copy
-  is on Wix: `d478b2_bf552d4085604575b7b791742bddebf6.glb`,
-  1,568,524 bytes, MD5 `0311e9bdd421df0be7fb69a0980c1890`)
+  (matte, stainless door; staged here so Wix Media Manager can fetch
+  it; the live copy is on Wix:
+  `d478b2_672b3770e6bd4a9ba76a525f8610c81a.glb`,
+  1,796,704 bytes, MD5 `7183c7e512a7e21bb7fa65da5e222cab`)
+  Door-colour fix Dec 7, 2026: the first build's black-reset loop
+  (after the coloured still) reset the Door material to black too,
+  so the GLB's door rendered black instead of stainless; the reset
+  now covers Lid/Can only and the GLB was rebuilt + re-uploaded.
+  The service USDZ was never affected (its base sets Door to
+  stainless explicitly).
 - `stone-textures/` — 5 stone speckle PNGs (sandstone is the Dec 6, 2026
   `#a48a70` texture)
 - `validate_service_output.py` — pxr validator for generated Mill 3000 output
