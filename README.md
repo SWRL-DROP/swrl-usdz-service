@@ -1,6 +1,6 @@
-# Mill 3000 / 1000 / 4000 on-demand USDZ service
+# Mill 3000 / 1000 / 4000 / 500 on-demand USDZ service
 
-Builds a Mill 3000, Mill 1000, or Mill 4000 in-ground trash can USDZ in the exact
+Builds a Mill 3000, Mill 1000, Mill 4000, or Mill 500 trash can USDZ in the exact
 colours requested, on the fly — one base file per model covers all
 combinations. No pre-baked files, no Blender re-export per request:
 each request patches the base USDZ's materials and re-zips it
@@ -41,6 +41,13 @@ PORT=8123 ~/workspace/.venv-tools/bin/python usdz_service.py
     The old 2-section tall 4000 and the mill3000bear route were
     retired the same day; the bogus "3000 Bear Resistant" CMS item
     was deleted.
+- Mill 500 Above-Ground Trash Can (3 sections: Lid, Skirt, Can):
+  - `GET /usdz500?lid=<hex|stone-slug>&skirt=...&can=...`
+  - `GET /ar/mill500-<lid>-<skirt>-<can>.usdz` — example:
+    `/ar/mill500-21252e-stone-greystone-21252e.usdz` (default Black lid /
+    Greystone skirt / Black can). Reuses the 3000's geometry and base
+    file verbatim — Dec 7, 2026, Dean: "use the same 2000/3000 model
+    we already have".
 
 Colour values: flat = bare 6-hex without `#` (any hex, custom colours
 allowed), stone = `stone-<slug>` where slug is one of
@@ -90,6 +97,13 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   Lid-hole smoothing Dec 7, 2026: shade-smooth-by-angle 45 deg + Lid
   decimate 0.50 (rim ~102 segments, was 53) — the eDrawings STL fan
   triangulation around the lid opening no longer shows facet lines.
+- `trash-can-mill500.usdz` — Mill 500 Above-Ground Trash Can base file,
+  byte-identical to the Mill 3000 base (15,677,114 bytes, MD5
+  `d42f8e731d0664f1fb3f24b381fb89df`): same geometry, sections
+  (Lid, Skirt, Can) and treated default combo (Black lid / Greystone
+  skirt / Black base). The 500 reuses the 3000's viewer GLB too
+  (`d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`), so no separate
+  mill500 GLB is staged here.
 - `trash-can-mill1000.usdz` — Mill 1000 base file (2 sections: Lid, Can),
   treated default combo (Black / Black) with the matte textures embedded
   (11,148,578 bytes, MD5 `558c1e944799db503835bf7b97c8d9a5`).

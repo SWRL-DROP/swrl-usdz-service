@@ -19,6 +19,11 @@ Patch logic is unchanged; only the hosting surface changed:
     the old 2-section tall 4000 and the mill3000bear route were
     retired Dec 7, 2026 — Dean: "its not a hybrid, its just us
     creating an image of the 4000 with skirt")
+  - GET /ar/mill500-<lid>-<skirt>-<can>.usdz and
+    GET /usdz500?lid=&skirt=&can=
+    (Mill 500 Above-Ground Trash Can: three sections Lid + Skirt
+    + Can — reuses the 3000's geometry and base file verbatim,
+    Dec 7, 2026, Dean: "use the same 2000/3000 model we already have")
 
 Matte finish (Dec 6, 2026 — same treatment as the planter rollout):
   - the 12 standard colours -> roughness 0.90 + the colour's own
@@ -68,10 +73,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(HERE, "trash-can-mill3000.usdz")
 BASE1000 = os.path.join(HERE, "trash-can-mill1000.usdz")
 BASE4000 = os.path.join(HERE, "trash-can-mill4000.usdz")
+BASE500 = os.path.join(HERE, "trash-can-mill500.usdz")
 MODELS = {
     "mill3000": {"base": BASE, "sections": ("Lid", "Skirt", "Can")},
     "mill1000": {"base": BASE1000, "sections": ("Lid", "Can")},
     "mill4000": {"base": BASE4000, "sections": ("Lid", "Skirt", "Can")},
+    "mill500": {"base": BASE500, "sections": ("Lid", "Skirt", "Can")},
 }
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8765"))
@@ -102,6 +109,7 @@ STONE_RE = re.compile(r"^stone-(greystone|sandstone|millstone|greenstone|bluesto
 AR_PATH_RE = re.compile(r"^/ar/mill3000-(.+)\.usdz$")
 AR1000_PATH_RE = re.compile(r"^/ar/mill1000-(.+)\.usdz$")
 AR4000_PATH_RE = re.compile(r"^/ar/mill4000-(.+)\.usdz$")
+AR500_PATH_RE = re.compile(r"^/ar/mill500-(.+)\.usdz$")
 
 _lock = threading.Lock()
 _base_names = {}  # base path -> zip entry order of that base file
@@ -330,6 +338,12 @@ class Handler(BaseHTTPRequestHandler):
             self._serve_usdz({"lid": lid, "skirt": skirt, "can": can},
                              "mill4000")
             return
+        m500 = AR500_PATH_RE.match(u.path)
+        if m500:
+            lid, skirt, can = parse_ar_segment(m500.group(1), 3)
+            self._serve_usdz({"lid": lid, "skirt": skirt, "can": can},
+                             "mill500")
+            return
         if u.path == "/usdz":
             q = parse_qs(u.query)
             raw = {k: q.get(k, [""])[0] for k in ("lid", "skirt", "can")}
@@ -344,6 +358,11 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(u.query)
             raw = {k: q.get(k, [""])[0] for k in ("lid", "skirt", "can")}
             self._serve_usdz(raw, "mill4000")
+            return
+        if u.path == "/usdz500":
+            q = parse_qs(u.query)
+            raw = {k: q.get(k, [""])[0] for k in ("lid", "skirt", "can")}
+            self._serve_usdz(raw, "mill500")
             return
         self.send_error(404, "not found")
 
