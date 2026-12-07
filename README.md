@@ -30,6 +30,10 @@ PORT=8123 ~/workspace/.venv-tools/bin/python usdz_service.py
   - `GET /usdz1000?lid=<hex|stone-slug>&can=...`
   - `GET /ar/mill1000-<lid>-<can>.usdz` — example:
     `/ar/mill1000-stone-greenstone-21252e.usdz`
+- Mill 4000 Bear Resistant (2 sections: Lid, Can):
+  - `GET /usdz4000?lid=<hex|stone-slug>&can=...`
+  - `GET /ar/mill4000-<lid>-<can>.usdz` — example:
+    `/ar/mill4000-stone-greenstone-21252e.usdz`
 
 Colour values: flat = bare 6-hex without `#` (any hex, custom colours
 allowed), stone = `stone-<slug>` where slug is one of
@@ -54,7 +58,8 @@ Missing or invalid values default to chart black `#21252e`.
   `/root/_materials/MatteTextures`: 12 fine-sand diffuse + 12 normal
   maps + the sandstone normal map) and the texture files (30 PNGs under
   `textures/`), and are themselves the treated default combo (Black lid
-  / Greystone skirt / Black base for the 3000; Black / Black for the 1000).
+  / Greystone skirt / Black base for the 3000; Black / Black for the 1000
+  and the 4000).
   `generate()` only switches connections and values per request.
 
 Response: `application/octet-stream`, `Content-Disposition: inline`,
@@ -82,6 +87,13 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   Lid-hole smoothing Dec 7, 2026: shade-smooth-by-angle 45 deg + Lid
   decimate 0.50 (rim ~119 segments, was 60) — the eDrawings STL fan
   triangulation around the lid opening no longer shows facet lines.
+- `trash-can-mill4000.usdz` — Mill 4000 Bear Resistant base file
+  (2 sections: Lid, Can), treated default combo (Black / Black) with the
+  matte textures embedded (12,207,438 bytes,
+  MD5 `9db692347b962374ae8f3f78793cbadc`). Built Dec 7, 2026 from Dean's
+  Mill_4000.stl (89,366 tris, metres, 34" x 39" x 109.2" tall); split
+  Lid / Can at z=95.00" (collar belongs to the Can); shade-smooth-by-angle
+  45 deg; Lid decimate 0.50 / Can 0.30.
 - `trash-can-mill3000.glb` — Mill 3000 viewer GLB (lid-hole smoothed,
   matte; staged here so Wix Media Manager can fetch it; the live copy
   is on Wix: `d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`,
@@ -90,6 +102,10 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   matte; staged here so Wix Media Manager can fetch it; the live copy
   is on Wix: `d478b2_49fed1e8245448b2b39a50a9ae0e166e.glb`,
   1,032,960 bytes, MD5 `4c971c18c5d98c43277167877477a00a`)
+- `trash-can-mill4000.glb` — Mill 4000 Bear Resistant viewer GLB
+  (matte; staged here so Wix Media Manager can fetch it; the live copy
+  is on Wix: `d478b2_bf552d4085604575b7b791742bddebf6.glb`,
+  1,568,524 bytes, MD5 `0311e9bdd421df0be7fb69a0980c1890`)
 - `stone-textures/` — 5 stone speckle PNGs (sandstone is the Dec 6, 2026
   `#a48a70` texture)
 - `validate_service_output.py` — pxr validator for generated Mill 3000 output
