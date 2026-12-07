@@ -34,6 +34,12 @@ PORT=8123 ~/workspace/.venv-tools/bin/python usdz_service.py
   - `GET /usdz4000?lid=<hex|stone-slug>&can=...`
   - `GET /ar/mill4000-<lid>-<can>.usdz` — example:
     `/ar/mill4000-stone-greenstone-21252e.usdz`
+- Mill 3000 Bear Resistant hybrid (3 sections: Lid, Skirt, Can;
+  plus a stainless Door mesh, never recoloured):
+  - `GET /usdz3000bear?lid=<hex|stone-slug>&skirt=...&can=...`
+  - `GET /ar/mill3000bear-<lid>-<skirt>-<can>.usdz` — example:
+    `/ar/mill3000bear-21252e-929dbd-21252e.usdz` (default Black lid /
+    Grey skirt / Black can)
 
 Colour values: flat = bare 6-hex without `#` (any hex, custom colours
 allowed), stone = `stone-<slug>` where slug is one of
@@ -61,6 +67,8 @@ Missing or invalid values default to chart black `#21252e`.
   / Greystone skirt / Black base for the 3000; Black / Black for the 1000
   and the 4000).
   `generate()` only switches connections and values per request.
+  The 3000 Bear base is itself the treated default combo (Black lid /
+  Grey skirt / Black can).
 
 Response: `application/octet-stream`, `Content-Disposition: inline`,
 `Access-Control-Allow-Origin: *`.
@@ -105,6 +113,20 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   the base outside trim): the frame is cut from the hood shell out to
   the measured raised edge (x ±8.00", z 96.44–108.44"), ~1.3" wide,
   and joined into the Door (219 frame faces; Door 4,075 tris).
+- `trash-can-mill3000bear.usdz` — Mill 3000 Bear Resistant hybrid base
+  file (3 sections: Lid, Skirt, Can; plus a stainless Door mesh, never
+  recoloured), treated default combo (Black lid / Grey skirt `#929dbd` /
+  Black can) with the matte textures embedded (16,407,503 bytes, MD5
+  `8c9d43a29b05e90b9ba5c6da488c3c08`). Built Dec 7, 2026 from the
+  hybrid test GLB (3000 Skirt + Can with the 4000 Lid + Door; the Lid/Door
+  -58.93" drop is an object transform in the GLB, baked into the mesh
+  for the base build); the collar's bottom 1.5" strip belongs to the Can
+  (Dean: the strip reads as the can, so it follows the Can pick) and the
+  rest of the collar stays Lid. Total height 50.25" = stock 3000.
+- `trash-can-mill3000bear.glb` — Mill 3000 Bear Resistant hybrid viewer
+  GLB (matte, stainless door; staged here so Wix Media Manager can fetch
+  it; the live copy is on Wix: `TBD`, 3,194,712 bytes, MD5
+  `0bdfefa124f673eb69c2ebd0eadcb976`)
 - `trash-can-mill3000.glb` — Mill 3000 viewer GLB (lid-hole smoothed,
   matte; staged here so Wix Media Manager can fetch it; the live copy
   is on Wix: `d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`,
