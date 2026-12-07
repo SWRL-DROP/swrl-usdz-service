@@ -79,6 +79,10 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
 - `trash-can-mill1000.usdz` — Mill 1000 base file (2 sections: Lid, Can),
   treated default combo (Black / Black) with the matte textures embedded
   (10,288,182 bytes, MD5 `084bd18c47cc99b44b6db7c58d4ab77c`)
+- `trash-can-mill3000.glb` — Mill 3000 viewer GLB (lid-hole smoothed,
+  matte; staged here so Wix Media Manager can fetch it; the live copy
+  is on Wix: `d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`,
+  2,630,468 bytes, MD5 `e0863cc0d605249ea542babe87085330`)
 - `trash-can-mill1000.glb` — Mill 1000 viewer GLB (staged here so Wix
   Media Manager can fetch it; the live copy is on Wix)
 - `stone-textures/` — 5 stone speckle PNGs (sandstone is the Dec 6, 2026
