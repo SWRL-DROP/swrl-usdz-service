@@ -72,7 +72,10 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
 - `usdz_service.py` — the service (stdlib http.server + pxr)
 - `trash-can-mill3000.usdz` — Mill 3000 base file, treated default
   combo (Black lid / Greystone skirt / Black base) with the matte
-  textures embedded (14,054,552 bytes, MD5 `fed41a9e20e5309f8cbf72180cb2dc9c`)
+  textures embedded (15,677,114 bytes, MD5 `d42f8e731d0664f1fb3f24b381fb89df`).
+  Lid-hole smoothing Dec 7, 2026: shade-smooth-by-angle 45 deg + Lid
+  decimate 0.50 (rim ~102 segments, was 53) — the eDrawings STL fan
+  triangulation around the lid opening no longer shows facet lines.
 - `trash-can-mill1000.usdz` — Mill 1000 base file (2 sections: Lid, Can),
   treated default combo (Black / Black) with the matte textures embedded
   (10,288,182 bytes, MD5 `084bd18c47cc99b44b6db7c58d4ab77c`)
