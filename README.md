@@ -93,7 +93,7 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
 - `trash-can-mill4000.usdz` — Mill 4000 Bear Resistant base file
   (2 sections: Lid, Can; plus a stainless Door mesh, never recoloured),
   treated default combo (Black / Black) with the matte textures embedded
-  (12,912,865 bytes, MD5 `cc36b218bd5c30234ffc956fffd3f68b`). Built Dec 7,
+  (12,938,053 bytes, MD5 `03dbdb31ada7a9a10e4a4ce88fe3f225`). Built Dec 7,
   2026 from Dean's Mill_4000.stl (89,366 tris, metres, 34" x 39" x
   109.2" tall); split Lid / Can at z=85.93" (ribbed collar + ring belong
   to the Lid — Dean: the bottom of the lid was can-coloured);
@@ -101,6 +101,10 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   bear-proof door assembly (6 shells on the hood front) is a separate
   "Door" mesh in brushed stainless (metallic 1.0, roughness 0.32),
   excluded from the Lid pick in both the GLB and the service USDZ.
+  Door-frame v4 Dec 7, 2026 (Dean: expand ~1" to the raised edge on
+  the base outside trim): the frame is cut from the hood shell out to
+  the measured raised edge (x ±8.00", z 96.44–108.44"), ~1.3" wide,
+  and joined into the Door (219 frame faces; Door 4,075 tris).
 - `trash-can-mill3000.glb` — Mill 3000 viewer GLB (lid-hole smoothed,
   matte; staged here so Wix Media Manager can fetch it; the live copy
   is on Wix: `d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`,
@@ -112,8 +116,8 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
 - `trash-can-mill4000.glb` — Mill 4000 Bear Resistant viewer GLB
   (matte, stainless door; staged here so Wix Media Manager can fetch
   it; the live copy is on Wix:
-  `d478b2_672b3770e6bd4a9ba76a525f8610c81a.glb`,
-  1,796,704 bytes, MD5 `7183c7e512a7e21bb7fa65da5e222cab`)
+  `d478b2_37b1e4e1623348afa9fe82f2217b203c.glb`,
+  1,809,448 bytes, MD5 `d6f3017a4036d0ece58b15ff93ccff20`)
   Door-colour fix Dec 7, 2026: the first build's black-reset loop
   (after the coloured still) reset the Door material to black too,
   so the GLB's door rendered black instead of stainless; the reset
