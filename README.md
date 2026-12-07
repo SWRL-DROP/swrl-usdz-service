@@ -86,8 +86,10 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   matte; staged here so Wix Media Manager can fetch it; the live copy
   is on Wix: `d478b2_922d58fbcf9d4f43a887f0de0c1e7cfc.glb`,
   2,630,468 bytes, MD5 `e0863cc0d605249ea542babe87085330`)
-- `trash-can-mill1000.glb` — Mill 1000 viewer GLB (staged here so Wix
-  Media Manager can fetch it; the live copy is on Wix)
+- `trash-can-mill1000.glb` — Mill 1000 viewer GLB (lid-hole smoothed,
+  matte; staged here so Wix Media Manager can fetch it; the live copy
+  is on Wix: `d478b2_49fed1e8245448b2b39a50a9ae0e166e.glb`,
+  1,032,960 bytes, MD5 `4c971c18c5d98c43277167877477a00a`)
 - `stone-textures/` — 5 stone speckle PNGs (sandstone is the Dec 6, 2026
   `#a48a70` texture)
 - `validate_service_output.py` — pxr validator for generated Mill 3000 output
