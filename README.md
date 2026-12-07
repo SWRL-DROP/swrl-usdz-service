@@ -125,7 +125,7 @@ request to `/health` (first request after a sleep takes ~30–60 s to wake).
   rest of the collar stays Lid. Total height 50.25" = stock 3000.
 - `trash-can-mill3000bear.glb` — Mill 3000 Bear Resistant hybrid viewer
   GLB (matte, stainless door; staged here so Wix Media Manager can fetch
-  it; the live copy is on Wix: `TBD`, 3,194,712 bytes, MD5
+  it; the live copy is on Wix: `d478b2_7ce36b0e87b64ddfa3463efa9e55acbb.glb`, 3,194,712 bytes, MD5
   `0bdfefa124f673eb69c2ebd0eadcb976`)
 - `trash-can-mill3000.glb` — Mill 3000 viewer GLB (lid-hole smoothed,
   matte; staged here so Wix Media Manager can fetch it; the live copy
